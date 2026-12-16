@@ -9,6 +9,9 @@ st.set_page_config(
     layout="wide"
 )
 
+# Render FastAPI URL
+API_URL = "https://glucose-level-prediction.onrender.com"
+
 # Custom CSS
 st.markdown("""
 <style>
@@ -199,9 +202,9 @@ elif page == "Prediction":
 
         try:
             response = requests.get(
-                "http://127.0.0.1:8000/predict",
+                f"{API_URL}/predict",
                 params={"hours": hours},
-                timeout=10
+                timeout=30
             )
 
             if response.status_code == 200:
@@ -218,13 +221,18 @@ elif page == "Prediction":
                 )
 
             else:
-                st.error("Prediction Failed")
+                st.error(
+                    f"Prediction Failed. Status Code: {response.status_code}"
+                )
 
         except requests.exceptions.ConnectionError:
-            st.error("FastAPI server is not running.")
+            st.error("Unable to connect to FastAPI server.")
 
-        except requests.exceptions.RequestException:
-            st.error("Unable to connect to API.")
+        except requests.exceptions.Timeout:
+            st.error("API request timed out. Please try again.")
+
+        except requests.exceptions.RequestException as e:
+            st.error(f"Unable to connect to API: {e}")
 
     st.caption(
         "Educational sample model. Not intended for medical diagnosis."
